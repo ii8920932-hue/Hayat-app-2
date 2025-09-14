@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hayat — لأن حياتك مهمة</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        :root {
+            --primary: #2c6fbb;
+            --primary-dark: #1a4c7b;
+            --secondary: #f8fafc;
+            --danger: #e53e3e;
+            --danger-dark: #c53030;
+            --warning: #ed8936;
+            --success: #38a169;
+            --info: #4299e1;
+            --gray: #718096;
+            --light-gray: #e2e8f0;
+            --dark: #2d3748;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Tahoma', 'Geneva', 'Verdana', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e7eb 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .app {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        .card {
+            background: white;
+            margin: 1rem;
+            padding: 1.8rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            text-align: center;
+            padding: 3.5rem 1.5rem;
+            margin: 0;
+            border-radius: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%23ffffff' fill-opacity='0.1' d='M0,128L48,117.3C96,107,192,85,288,112C384,139,480,213,576,224C672,235,768,181,864,160C960,139,1056,149,1152,165.3C1248,181,1344,203,1392,213.3L1440,224L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+            background-size: cover;
+            background-position: center;
+        }
+
+        .hero-text {
+            position: relative;
+            z-index: 1;
+        }
+
+        .main-title {
+            font-size: 3.2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            background: linear-gradient(to right, #ffffff, #e6f7ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sub-title {
+            font-size: 1.6rem;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        .arabic-title {
+            font-size: 2.8rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .arabic-sub {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.9;
+        }
+
+        .designer {
+            font-size: 1.1rem;
+            opacity: 0.8;
+            margin-top: 2.5rem;
+            font-style: italic;
+        }
+
+        .rtl {
+            direction: rtl;
+            text-align: right;
+        }
+
+        h2 {
+            color: var(--primary-dark);
+            margin-bottom: 1.2rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--light-gray);
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        h2 i {
+            color: var(--primary);
+        }
+
+        h3 {
+            color: var(--primary);
+            margin: 1.2rem 0;
+            font-size: 1.4rem;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.9rem 1.7rem;
+            margin: 0.5rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        button:disabled {
+            background: var(--gray);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        #sosBtn {
+            background: linear-gradient(135deg, var(--danger) 0%, var(--danger-dark) 100%);
+            font-size: 2rem;
+            padding: 1.8rem;
+            border-radius: 50%;
+            width: 140px;
+            height: 140px;
+            margin: 2rem auto;
+            display: block;
+            box-shadow: 0 10px 25px rgba(229, 62, 62, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #sosBtn::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(to bottom right, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0));
+            transform: rotate(30deg);
+        }
+
+        .controls {
+            margin: 1.5rem 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .controls select, .controls input, .controls button {
+            margin: 6px;
+            padding: 0.9rem;
+            border-radius: 10px;
+            border: 1px solid var(--light-gray);
+            font-size: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.04);
+        }
+
+        .search {
+            width: 100%;
+            padding: 1rem;
+            margin: 1rem 0;
+            border: 1px solid var(--light-gray);
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(44, 111, 187, 0.2);
+        }
+
+        .map {
+            height: 380px;
+            width: 100%;
+            margin: 1.5rem 0;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--light-gray);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .contact-list {
+            margin: 1.5rem 0;
+        }
+
+        .contact-list div {
+            padding: 1rem;
+            border-bottom: 1px solid var(--light-gray);
+            transition: background 0.3s;
+            cursor: pointer;
+        }
+
+        .contact-list div:hover {
+            background: #f8fafc;
+        }
+
+        .contact-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem;
+            margin: 0.8rem 0;
+            border-radius: 10px;
+            background: #f8fafc;
+            border-left: 4px solid var(--primary);
+        }
+
+        .hospital-info {
+            flex: 1;
+        }
+
+        .hospital-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .call-btn, .navigate-btn {
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .call-btn {
+            background: var(--success);
+            color: white;
+        }
+
+        .navigate-btn {
+            background: var(--primary);
+            color: white;
+        }
+
+        .distance-info {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-top: 5px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .guide {
+            margin: 1.5rem 0;
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-radius: 12px;
+            border-right: 4px solid var(--primary);
+        }
+
+        .guide ul {
+            padding-right: 1.8rem;
+        }
+
+        .guide li {
+            margin-bottom: 0.8rem;
+            line-height: 1.7;
+            padding: 0.5rem 0;
+            border-bottom: 1px dashed #e2e8f0;
+        }
+
+        .guide li:last-child {
+            border-bottom: none;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 1rem;
+            opacity: 0.8;
+            margin-top: 2.5rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border-radius: 16px;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .box {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            max-width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .term-row {
+            margin: 1.5rem 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .fade {
+            animation: fadeIn 1.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .offline-warning {
+            background: var(--warning);
+            color: white;
+            padding: 1rem;
+            text-align: center;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 999;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .sos-active {
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(229, 62, 62, 0.7); }
+            70% { transform: scale(1.05); box-shadow: 0 0 0 20px rgba(229, 62, 62, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(229, 62, 62, 0); }
+        }
+
+        .contact-input {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 15px;
+            gap: 12px;
+            padding: 12px;
+            border: 1px solid var(--light-gray);
+            border-radius: 10px;
+            background: #f8fafc;
+        }
+
+        .contact-input input {
+            padding: 0.9rem;
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .remove-contact {
+            background: var(--danger);
+            padding: 0.6rem 1.2rem;
+            align-self: flex-start;
+        }
+
+        .contact-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            margin: 6px;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .contact-badge button {
+            background: transparent;
+            border: none;
+            color: white;
+            margin-left: 8px;
+            padding: 0;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        /* تصميم متجاوب للشاشات الصغيرة */
+        @media (max-width: 768px) {
+            .main-title { font-size: 2.2rem; }
+            .arabic-title { font-size: 2rem; }
+            .sub-title, .arabic-sub { font-size: 1.2rem; }
+            .controls { flex-direction: column; }
+            .controls select, .controls input, .controls button { width: 100%; margin: 6px 0; }
+            #sosBtn { width: 120px; height: 120px; font-size: 1.7rem; }
+            .box { padding: 1.8rem; }
+            .contact-input { flex-direction: column; }
+            .contact-item { flex-direction: column; align-items: flex-start; }
+            .hospital-actions { margin-top: 12px; width: 100%; justify-content: space-between; }
+            .card { padding: 1.5rem; margin: 0.8rem; }
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(44, 111, 187, 0.2);
+        }
+
+        ::-webkit-scrollbar { width: 10px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary-dark); }
+
+        .contact-badges-container {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 12px 0;
+        }
+
+        .contact-badge {
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            margin: 6px;
+            font-size: 0.9rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .contact-badge button {
+            background: transparent;
+            border: none;
+            color: white;
+            margin-right: 8px;
+            padding: 0;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .leaflet-routing-container { display: none; }
+        .route-highlight { animation: highlight 2s infinite; }
+        @keyframes highlight { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+        /* تنسيق قسم الأعراض */
+        .symptoms {
+            background: #fff5f5;
+            border-right: 4px solid var(--danger);
+            padding: 1.2rem;
+            border-radius: 10px;
+            margin: 1.2rem 0;
+        }
+
+        .symptoms h4 {
+            color: var(--danger-dark);
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .symptoms-list {
+            padding-right: 1.5rem;
+        }
+
+        .symptoms-list li {
+            margin-bottom: 0.5rem;
+            color: #742a2a;
+        }
+
+        /* تحسين المظهر العام */
+        .section-icon { font-size: 1.5rem; margin-left: 8px; }
+        .status-box { padding: 1rem; border-radius: 10px; margin: 1rem 0; text-align: center; font-weight: 600; }
+        .online-status { background: #c6f6d5; color: #22543d; }
+        .offline-status { background: #fed7d7; color: #742a2a; }
+        .location-status { background: #bee3f8; color: #2c5282; }
+        .sos-status { background: #fed7d7; color: #c53030; }
+    </style>
+</head>
+<body>
+    <div id="offlineWarning" class="offline-warning" style="display: none;">
+        <i class="fas fa-wifi"></i> أنت تعمل في وضع عدم الاتصال
+    </div>
+    
+    <!-- نافذة الشروط والأحكام (يتم عرضها أولاً) -->
+    <div id="termsModal" class="modal" style="display: flex;">
+        <div class="box rtl">
+            <h2><i class="fas fa-file-contract"></i> الشروط والأحكام</h2>
+            <p>باستخدام تطبيق Hayat توافق على أن التطبيق يقدم معلومات إسعافات أولية عامة ولا يغني عن مراجعة الطبيب.</p>
+            <p>التطبيق ملكية فكرية للمصمم المهندس إبراهيم يوسف. يمنع النسخ أو إعادة الاستخدام بدون إذن خطي.</p>
+            <p>أي محاولة لتقليد أو إعادة توزيع التطبيق بدون إذن رسمي تُعتبر انتهاكًا لحقوق الملكية الفكرية.</p>
+            <div class="term-row">
+                <input id="acceptTerms" type="checkbox"> 
+                <label for="acceptTerms">أوافق على الشروط والأحكام</label>
+            </div>
+            <div style="margin-top:12px;text-align:left">
+                <button id="enterBtn" disabled><i class="fas fa-sign-in-alt"></i> دخول التطبيق</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="app" style="display: none;">
+        <!-- الصفحة الرئيسية -->
+        <section class="hero card rtl">
+            <div class="hero-text">
+                <div class="main-title fade">Hayat ....</div>
+                <div class="sub-title fade">because your life matters.</div>
+                <div class="arabic-title fade">حياة ....</div>
+                <div class="arabic-sub fade">لأن حياتك مهمة</div>
+                <div class="designer fade">
+                    Designed by Engineer Ibrahim Youssef.<br>
+                    صمم بواسطة المهندس إبراهيم يوسف
+                </div>
+            </div>
+        </section>
+
+        <!-- قسم تحديد الموقع -->
+        <section class="card rtl">
+            <h2><i class="fas fa-map-marker-alt"></i> تحديد موقعي</h2>
+            <p>اضغط على الزر أدناه لتحديد موقعك الحالي وعرض أقرب المستشفيات:</p>
+            <button id="getLocationBtn"><i class="fas fa-location-arrow"></i> تحديد موقعي</button>
+            <div id="locationStatus" class="status-box location-status">لم يتم تحديد الموقع بعد</div>
+        </section>
+
+        <!-- قسم طلب المساعدة الطارئة -->
+        <section class="card rtl">
+            <h2><i class="fas fa-ambulance"></i> طلب المساعدة الطارئة</h2>
+            <p>في حالة الطوارئ، اضغط على زر SOS لإرسال تنبيه إلى جهات الاتصال المحددة:</p>
+            <button id="sosBtn">SOS</button>
+            <div id="sosStatus" class="status-box sos-status"></div>
+            
+            <div style="margin-top: 20px;">
+                <h3><i class="fas fa-cog"></i> إعدادات التنبيه:</h3>
+                <div class="controls">
+                    <select id="toneSelect">
+                        <option value="tone1">نغمة إنذار 1</option>
+                        <option value="tone2">نغمة إنذار 2</option>
+                        <option value="tone3">نغمة إنذار 3</option>
+                        <option value="custom">نغمة مخصصة</option>
+                    </select>
+                    <div id="customTone" style="display: none;">
+                        <input type="file" accept="audio/*" id="toneFile">
+                    </div>
+                    <button id="testTone"><i class="fas fa-volume-up"></i> اختبار النغمة</button>
+                    <button id="stopTone"><i class="fas fa-stop"></i> إيقاف النغمة</button>
+                </div>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <h3><i class="fas fa-address-book"></i> جهات اتصال الطوارئ:</h3>
+                <div class="contact-badges-container"></div>
+                <button id="addContactBtn"><i class="fas fa-plus"></i> إضافة جهة اتصال</button>
+            </div>
+        </section>
+
+        <!-- قسم البحث عن المستشفيات -->
+        <section class="card rtl">
+            <h2><i class="fas fa-hospital"></i> البحث عن مستشفى</h2>
+            <div class="controls">
+                <select id="provinceSelect">
+                    <option value="">اختر المحافظة</option>
+                </select>
+                <input type="text" id="hospitalSearch" placeholder="ابحث باسم المستشفى..." class="search">
+            </div>
+            <div id="map" class="map"></div>
+            <div id="contacts" class="contact-list"></div>
+            <div id="routeInfo" style="display: none; margin-top: 15px; padding: 15px; background: #f0f8ff; border-radius: 12px;">
+                <div id="distanceInfo"></div>
+                <div id="timeInfo"></div>
+                <button id="clearRoute" style="margin-top: 10px;"><i class="fas fa-times"></i> مسح المسار</button>
+            </div>
+        </section>
+
+        <!-- قسم الإسعافات الأولية -->
+        <section class="card rtl">
+            <h2><i class="fas fa-first-aid"></i> إرشادات الإسعافات الأولية</h2>
+            <div class="controls">
+                <select id="caseSelect">
+                    <option value="">اختر حالة طارئة</option>
+                </select>
+            </div>
+            
+            <!-- قسم الأعراض (سيتم ملؤه ديناميكيًا) -->
+            <div id="symptomsContainer"></div>
+            
+            <div id="caseDetails" class="guide"></div>
+        </section>
+
+        <!-- حالة الاتصال -->
+        <section class="card rtl">
+            <h2><i class="fas fa-signal"></i> حالة الاتصال</h2>
+            <div id="onlineStatus" class="status-box online-status">جارٍ التحقق...</div>
+        </section>
+
+        <footer class="card footer rtl">
+            <i class="fas fa-heart" style="color: #e53e3e;"></i> Designed by Engineer Ibrahim Youssef.<br>
+            <i class="fas fa-heart" style="color: #e53e3e;"></i> صمم بواسطة المهندس إبراهيم يوسف
+        </footer>
+    </div>
+
+    <!-- نافذة إعدادات جهات الاتصال للطوارئ -->
+    <div id="contactsModal" class="modal" style="display: none;">
+        <div class="box rtl">
+            <h2><i class="fas fa-address-book"></i> إعدادات جهات اتصال الطوارئ</h2>
+            <p>يرجى إضافة أرقام الهواتف التي تريد إرسال تنبيهات SOS إليها:</p>
+            <div id="emergencyContacts">
+                <div class="contact-input">
+                    <input type="tel" placeholder="رقم الهاتف" class="emergency-phone">
+                    <input type="text" placeholder="اسم جهة الاتصال (اختياري)" class="contact-name">
+                    <button class="remove-contact"><i class="fas fa-trash"></i> إزالة</button>
+                </div>
+            </div>
+            <button id="addContact" style="margin: 10px 0;"><i class="fas fa-plus"></i> إضافة رقم آخر</button>
+            <div style="margin-top:12px;text-align:left">
+                <button id="saveContacts"><i class="fas fa-save"></i> حفظ الأرقام</button>
+                <button id="cancelContacts"><i class="fas fa-times"></i> إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+    <script>
+        // قاعدة بيانات المستشفيات (14 محافظة كاملة مع أمثلة متعددة)
+        const emergencyDB = {
+            "دمشق": {
+                hospitals: [
+                    { name: "مشفى دمشق (المجتهد)", type: "عام", phone: "2216000", lat: 33.5138, lon: 36.2765 },
+                    { name: "مشفى المواساة الجامعي", type: "عام", phone: "2212400", lat: 33.509, lon: 36.277 },
+                    { name: "مشفى الأسدي الخاص", type: "خاص", phone: "2233445", lat: 33.515, lon: 36.29 },
+                    { name: "مشفى الشامي", type: "خاص", phone: "2244556", lat: 33.52, lon: 36.28 },
+                    { name: "مشفى ابن النفيس", type: "خاص", phone: "2255667", lat: 33.51, lon: 36.27 }
+                ]
+            },
+            "ريف دمشق": {
+                hospitals: [
+                    { name: "مشفى القطيفة الوطني", type: "عام", phone: "5512000", lat: 33.738, lon: 36.600 },
+                    { name: "مشفى دوما الوطني", type: "عام", phone: "5512333", lat: 33.571, lon: 36.402 },
+                    { name: "مشفى داريا", type: "عام", phone: "5512444", lat: 33.45, lon: 36.25 },
+                    { name: "مشفى التل", type: "عام", phone: "5512555", lat: 33.6, lon: 36.3 },
+                    { name: "مشفى النبك", type: "عام", phone: "5512666", lat: 34.0, lon: 36.7 }
+                ]
+            },
+            "حلب": {
+                hospitals: [
+                    { name: "مشفى حلب الجامعي", type: "عام", phone: "2111111", lat: 36.2022, lon: 37.1343 },
+                    { name: "مشفى الرازي", type: "عام", phone: "2122222", lat: 36.205, lon: 37.15 },
+                    { name: "مشفى ابن رشد", type: "عام", phone: "2133333", lat: 36.21, lon: 37.16 },
+                    { name: "مشفى الأطفال", type: "متخصص", phone: "2144444", lat: 36.20, lon: 37.14 },
+                    { name: "مشفى الشهباء", type: "خاص", phone: "2155555", lat: 36.22, lon: 37.13 }
+                ]
+            },
+            "حمص": {
+                hospitals: [
+                    { name: "مشفى حمص الوطني", type: "عام", phone: "3122333", lat: 34.7333, lon: 36.7170 },
+                    { name: "مشفى الباسل", type: "عام", phone: "3122888", lat: 34.735, lon: 36.72 },
+                    { name: "مشفى الوطني للقلب", type: "متخصص", phone: "3122999", lat: 34.74, lon: 36.71 },
+                    { name: "مشفى الشفاء", type: "خاص", phone: "3123000", lat: 34.73, lon: 36.72 },
+                    { name: "مشفى الأمل", type: "خاص", phone: "3123111", lat: 34.732, lon: 36.718 }
+                ]
+            },
+            "حماة": {
+                hospitals: [
+                    { name: "مشفى حماة الوطني", type: "عام", phone: "3322555", lat: 35.1310, lon: 36.7500 },
+                    { name: "مشفى الباسل التخصصي", type: "عام", phone: "3333444", lat: 35.14, lon: 36.76 },
+                    { name: "مشفى الشهيد محمود فلاحة", type: "عام", phone: "3333555", lat: 35.13, lon: 36.75 },
+                    { name: "مشفى المصطفى", type: "خاص", phone: "3333666", lat: 35.132, lon: 36.749 },
+                    { name: "مشفى النور", type: "خاص", phone: "3333777", lat: 35.135, lon: 36.752 }
+                ]
+            },
+            "اللاذقية": {
+                hospitals: [
+                    { name: "مشفى تشرين الجامعي", type: "عام", phone: "4122666", lat: 35.5310, lon: 35.7740 },
+                    { name: "مشفى الأسد الجامعي", type: "عام", phone: "4133555", lat: 35.534, lon: 35.78 },
+                    { name: "مشفى الوطني", type: "عام", phone: "4144666", lat: 35.53, lon: 35.77 },
+                    { name: "مشفى البحر الأبيض", type: "خاص", phone: "4155777", lat: 35.532, lon: 35.775 },
+                    { name: "مشفى الشاطئ الأزرق", type: "خاص", phone: "4166888", lat: 35.529, lon: 35.772 }
+                ]
+            },
+            "طرطوس": {
+                hospitals: [
+                    { name: "مشفى الباسل", type: "عام", phone: "4322888", lat: 34.889, lon: 35.886 },
+                    { name: "مشفى الهلال الأحمر", type: "خاص", phone: "4333999", lat: 34.88, lon: 35.89 },
+                    { name: "مشفى الوطني", type: "عام", phone: "4344000", lat: 34.89, lon: 35.885 },
+                    { name: "مشفى الشاطئ", type: "خاص", phone: "4355111", lat: 34.888, lon: 35.887 },
+                    { name: "مشفى الأمل", type: "خاص", phone: "4366222", lat: 34.887, lon: 35.884 },
+                    { name: "مشفى الحكمة", type: "خاص", phone: "4377333", lat: 34.891, lon: 35.882 },
+                    { name: "مشفى الكندي", type: "خاص", phone: "4388444", lat: 34.893, lon: 35.888 }
+                ]
+            },
+            "إدلب": {
+                hospitals: [
+                    { name: "مشفى إدلب الوطني", type: "عام", phone: "4522000", lat: 35.9306, lon: 36.6339 },
+                    { name: "مشفى الشهيد الدكتور محمد فتوح", type: "عام", phone: "4522111", lat: 35.93, lon: 36.63 },
+                    { name: "مشفى باب الهوى", type: "عام", phone: "4522222", lat: 36.01, lon: 36.64 },
+                    { name: "مشفى أريحا", type: "خاص", phone: "4522333", lat: 35.94, lon: 36.62 },
+                    { name: "مشفى سلقين", type: "عام", phone: "4522444", lat: 36.12, lon: 36.57 }
+                ]
+            },
+            "الرقة": {
+                hospitals: [
+                    { name: "مشفى الرقة الوطني", type: "عام", phone: "4622111", lat: 35.95, lon: 39.02 },
+                    { name: "
